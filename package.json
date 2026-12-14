@@ -1,0 +1,16 @@
+{
+  "name": "wt2-16-alimbekov",
+  "version": "1.0.0",
+  "description": "Takes BPM, time signature and bars. Gives ms per beat, delay times (1/4, 1/8, 1/16, dotted 1/8), bar length and the total length of the given bars",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "Yernur Alimbekov",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true
+}
