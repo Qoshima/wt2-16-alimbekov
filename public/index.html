@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Tempo and Delay Calculator</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+    <h1>Music Tempo and Delay Calculator</h1>
+    <p>Calculate musical tempo and delay durations for various time signatures</p>
+</header>
+
+<main>
+    <section class="calculator-section">
+        <form action="/calculate" method="post" enctype="application/x-www-form-urlencoded">
+            <div class="form-group">
+                <label for="bpm">BPM (Beats Per Minute)</label>
+                <input type="number" name="bpm" id="bpm" min="40" max="240" step="any" required value="{{BPM_VALUE}}">
+                <div class="error">{{BPM_ERROR}}</div>
+            </div>
+
+            <div class="form-group">
+                <label for="timeSignature">Time Signature</label>
+                <select name="timeSignature" id="timeSignature" required>
+                    {{TIME_SIGNATURE_OPTIONS}}
+                </select>
+                <div class="error">{{TIME_SIGNATURE_ERROR}}</div>
+            </div>
+
+            <div class="form-group">
+                <label for="bars">Number of Bars</label>
+                <input type="number" name="bars" id="bars" min="1" max="9007199254740991" step="1" required value="{{BARS_VALUE}}">
+                <div class="error">{{BARS_ERROR}}</div>
+            </div>
+
+            <button type="submit">Calculate</button>
+        </form>
+
+        <div class="result">{{RESULT}}</div>
+    </section>
+
+    <section id="history" class="history-section">
+        <h2>Recent Calculations</h2>
+        <div class="history">{{HISTORY}}</div>
+    </section>
+</main>
+
+<footer>
+    <p>Alimbekov Yernur | Student ID: 250991 | Group: SE-2524 | Variant: 16</p>
+    <p><a href="/about">About this project</a></p>
+</footer>
+</body>
+</html>

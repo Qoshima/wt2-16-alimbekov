@@ -1,0 +1,25 @@
+[
+  {
+    "id": "a16b0000-0000-4000-8000-000000000001",
+    "input": {
+      "bpm": 120,
+      "timeSignature": "4/4",
+      "bars": 8
+    },
+    "result": {
+      "msPerBeat": 500,
+      "quarterNote": 500,
+      "eighthNote": 250,
+      "sixteenthNote": 125,
+      "dottedEighthNote": 375,
+      "secondsPerBar": 2,
+      "totalTime": 16,
+      "category": "Simple Quadruple"
+    },
+    "createdAt": "2026-12-15T00:00:00.000Z",
+    "author": {
+      "fullName": "Alimbekov Yernur",
+      "studentId": "250991"
+    }
+  }
+]
