@@ -16,8 +16,8 @@ const STYLE_FILE = path.join(PUBLIC_DIR, 'style.css');
 const allowedMethods = new Map([
     ['/', ['GET']],
     ['/style.css', ['GET']],
-    ['/calculate', ['POST']],
-    ['/api/calculate', ['GET']],
+    ['/calculate', ['POST']], //HTML answer calculate
+    ['/api/calculate', ['GET']], //JSON answer calculate http://localhost:3001/api/calculate?bpm=120&timeSignature=4%2F4&bars=8
     ['/api/history', ['GET', 'DELETE']],
     ['/about', ['GET']]
 ]);
