@@ -1,0 +1,92 @@
+<% const isEdit = mode === 'edit'; %>
+<%- include('../partials/header', { title: isEdit ? 'Edit Track | Music Library' : 'Add Track | Music Library' }) %>
+
+<main>
+    <h1><%= isEdit ? 'Edit Track' : 'Add Track' %></h1>
+
+    <% if (errors._form) { %>
+        <div class="error"><%= errors._form %></div>
+    <% } %>
+
+    <form action="<%= isEdit ? '/tracks/' + track.id : '/tracks' %>" method="post">
+        <div>
+            <label for="title">Title *</label>
+            <input type="text" name="title" id="title"
+                   value="<%= track.title ?? '' %>"
+                   required minlength="1" maxlength="<%= trackSchema.title.max %>">
+            <% if (errors.title) { %>
+                <div class="error"><%= errors.title %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="artist">Artist *</label>
+            <input type="text" name="artist" id="artist"
+                   value="<%= track.artist ?? '' %>"
+                   required minlength="1" maxlength="<%= trackSchema.artist.max %>">
+            <% if (errors.artist) { %>
+                <div class="error"><%= errors.artist %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="album">Album *</label>
+            <input type="text" name="album" id="album"
+                   value="<%= track.album ?? '' %>"
+                   required minlength="1" maxlength="<%= trackSchema.album.max %>">
+            <% if (errors.album) { %>
+                <div class="error"><%= errors.album %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="durationSec">Duration (seconds) *</label>
+            <input type="number" name="durationSec" id="durationSec"
+                   value="<%= track.durationSec ?? '' %>"
+                   required min="1" max="<%= trackSchema.durationSec.max %>" step="1">
+            <% if (errors.durationSec) { %>
+                <div class="error"><%= errors.durationSec %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="genre">Genre *</label>
+            <select name="genre" id="genre" required>
+                <option value="">Select a genre</option>
+                <% for (const genre of trackSchema.genre.values) { %>
+                    <option value="<%= genre %>" <%= track.genre === genre ? 'selected' : '' %>>
+                        <%= genre %>
+                    </option>
+                <% } %>
+            </select>
+            <% if (errors.genre) { %>
+                <div class="error"><%= errors.genre %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="bpm">BPM</label>
+            <input type="number" name="bpm" id="bpm"
+                   value="<%= track.bpm ?? '' %>"
+                   min="<%= trackSchema.bpm.min %>" max="<%= trackSchema.bpm.max %>" step="any">
+            <% if (errors.bpm) { %>
+                <div class="error"><%= errors.bpm %></div>
+            <% } %>
+        </div>
+
+        <div>
+            <label for="releaseYear">Release Year *</label>
+            <input type="number" name="releaseYear" id="releaseYear"
+                   value="<%= track.releaseYear ?? '' %>"
+                   required min="<%= trackSchema.releaseYear.min %>" max="<%= trackSchema.releaseYear.max %>" step="1">
+            <% if (errors.releaseYear) { %>
+                <div class="error"><%= errors.releaseYear %></div>
+            <% } %>
+        </div>
+
+        <button type="submit"><%= isEdit ? 'Save Changes' : 'Create Track' %></button>
+        <a href="/tracks">Cancel</a>
+    </form>
+</main>
+
+<%- include('../partials/footer') %>

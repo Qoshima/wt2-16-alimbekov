@@ -21,7 +21,8 @@ function show(req, res) {
     }
 
     res.render('tracks/show', {
-        track
+        track,
+        msg: req.query.msg
     });
 }
 

@@ -1,0 +1,87 @@
+<%- include('../partials/header', { title: 'Tracks | Music Library' }) %>
+
+<main>
+    <h1>Music Tracks</h1>
+    <a href="/tracks/new">Add Track</a>
+
+    <form action="/tracks" method="get">
+        <div>
+            <label for="q">Search:</label>
+            <input type="text" name="q" id="q" value="<%= filters.q ?? '' %>">
+        </div>
+
+        <div>
+            <label for="genre">Genre:</label>
+            <select name="genre" id="genre">
+                <option value="">All genres</option>
+                <% for (const genre of trackSchema.genre.values) { %>
+                    <option value="<%= genre %>" <%= filters.genre === genre ? 'selected' : '' %>>
+                        <%= genre %>
+                    </option>
+                <% } %>
+            </select>
+        </div>
+
+        <div>
+            <label for="sort">Sort by:</label>
+            <select name="sort" id="sort">
+                <option value="" disabled <%= !filters.sort ? 'selected' : '' %>>
+                    Default order
+                </option>
+                <option value="title" <%= filters.sort === 'title' ? 'selected' : '' %>>Title</option>
+                <option value="durationSec" <%= filters.sort === 'durationSec' ? 'selected' : '' %>>Duration</option>
+                <option value="releaseYear" <%= filters.sort === 'releaseYear' ? 'selected' : '' %>>Release Year</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="order">Order:</label>
+            <select name="order" id="order">
+                <option value="asc" <%= filters.order !== 'desc' ? 'selected' : '' %>>Ascending</option>
+                <option value="desc" <%= filters.order === 'desc' ? 'selected' : '' %>>Descending</option>
+            </select>
+        </div>
+
+        <button type="submit">Apply Filters</button>
+        <a href="/tracks">Clear Filters</a>
+    </form>
+
+    <% if (filters.msg === 'deleted') { %>
+        <p class="success">Track successfully deleted.</p>
+    <% } %>
+
+    <p>Found <%= tracks.length %> track<%= tracks.length !== 1 ? 's' : '' %></p>
+
+    <% if (tracks.length === 0) { %>
+        <p>No tracks found.</p>
+    <% } else { %>
+        <table>
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Artist</th>
+                <th>Album</th>
+                <th>Genre</th>
+                <th>Duration (sec)</th>
+                <th>BPM</th>
+                <th>Year</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% for (const track of tracks) { %>
+                <tr>
+                    <td><a href="/tracks/<%= track.id %>"><%= track.title %></a></td>
+                    <td><%= track.artist %></td>
+                    <td><%= track.album %></td>
+                    <td><%= track.genre %></td>
+                    <td><%= track.durationSec %></td>
+                    <td><%= track.bpm ?? '—' %></td>
+                    <td><%= track.releaseYear %></td>
+                </tr>
+            <% } %>
+            </tbody>
+        </table>
+    <% } %>
+</main>
+
+<%- include('../partials/footer') %>

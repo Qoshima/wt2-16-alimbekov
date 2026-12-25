@@ -8,6 +8,7 @@ const notFound = require('./middlewares/not-found');
 const errorHandler = require('./middlewares/error-handler');
 
 const app = express();
+app.locals.trackSchema = require('./lib/track-schema');
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));

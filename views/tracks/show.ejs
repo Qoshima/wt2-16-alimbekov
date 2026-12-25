@@ -1,0 +1,35 @@
+<%- include('../partials/header', { title: 'Track Details | Music Library' }) %>
+
+<main>
+    <h1>Track Details</h1>
+
+    <% if (msg === 'created') { %>
+        <p style="color: green;">Track successfully created.</p>
+    <% } else if (msg === 'updated') { %>
+        <p style="color: green;">Track successfully updated.</p>
+    <% } %>
+
+    <div>
+        <h2><%= track.title %></h2>
+        <p><strong>Artist:</strong> <%= track.artist %></p>
+        <p><strong>Album:</strong> <%= track.album %></p>
+        <p><strong>Genre:</strong> <%= track.genre %></p>
+        <p><strong>Duration:</strong> <%= track.durationSec %> seconds</p>
+        <p><strong>BPM:</strong> <%= track.bpm ?? '—' %></p>
+        <p><strong>Release Year:</strong> <%= track.releaseYear %></p>
+        <p><strong>Created:</strong> <%= new Date(track.createdAt).toLocaleString() %></p>
+        <p><strong>Updated:</strong> <%= new Date(track.updatedAt).toLocaleString() %></p>
+    </div>
+
+    <div>
+        <a href="/tracks/<%= track.id %>/edit">Edit Track</a>
+        <form action="/tracks/<%= track.id %>/delete" method="post"
+              onsubmit="return confirm('Delete this track?')">
+            <button type="submit">Delete Track</button>
+        </form>
+    </div>
+
+    <p><a href="/tracks">Back to Tracks</a></p>
+</main>
+
+<%- include('../partials/footer') %>
