@@ -3,6 +3,7 @@ const path = require('node:path');
 const pagesRouter = require('./routes/pages.routes');
 const tracksRouter = require('./routes/tracks.routes');
 const apiRouter = require('./routes/api.routes');
+const calculatorRouter = require('./routes/calculator.routes');
 const logger = require('./middlewares/logger');
 const notFound = require('./middlewares/not-found');
 const errorHandler = require('./middlewares/error-handler');
@@ -22,6 +23,7 @@ app.use(logger);
 
 app.use('/', pagesRouter);
 app.use('/tracks', tracksRouter);
+app.use('/calculator', calculatorRouter);
 app.use('/api', apiRouter);
 
 app.use(notFound);

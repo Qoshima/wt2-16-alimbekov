@@ -1,0 +1,90 @@
+<%- include('partials/header', { title: 'Calculator | Music Library' }) %>
+
+<main>
+    <section class="calculator-section">
+        <h1>Music Tempo and Delay Calculator</h1>
+        <p>Calculate timing information for musical pieces based on BPM, time signature, and number of bars.</p>
+
+        <form action="/calculator" method="post">
+            <div class="form-group">
+                <label for="bpm">BPM (Beats Per Minute) *</label>
+                <input type="number" name="bpm" id="bpm" value="<%= input.bpm ?? '' %>" min="40" max="240" step="any" required>
+                <div class="error"><%= errors.bpm ?? '' %></div>
+            </div>
+
+            <div class="form-group">
+                <label for="timeSignature">Time Signature *</label>
+                <select name="timeSignature" id="timeSignature" required>
+                    <option value="">Select a time signature</option>
+                    <option value="4/4" <%= input.timeSignature === '4/4' ? 'selected' : '' %>>4/4</option>
+                    <option value="3/4" <%= input.timeSignature === '3/4' ? 'selected' : '' %>>3/4</option>
+                    <option value="6/8" <%= input.timeSignature === '6/8' ? 'selected' : '' %>>6/8</option>
+                </select>
+                <div class="error"><%= errors.timeSignature ?? '' %></div>
+            </div>
+
+            <div class="form-group">
+                <label for="bars">Number of Bars *</label>
+                <input type="number" name="bars" id="bars" value="<%= input.bars ?? '' %>" min="1" max="9007199254740991" step="1" required>
+                <div class="error"><%= errors.bars ?? '' %></div>
+            </div>
+
+            <button type="submit">Calculate</button>
+        </form>
+    </section>
+
+    <% if (result) { %>
+        <section class="result-section">
+            <h3>Calculation Result</h3>
+            <p><strong>BPM:</strong> <%= input.bpm %></p>
+            <p><strong>Time Signature:</strong> <%= input.timeSignature %></p>
+            <p><strong>Number of Bars:</strong> <%= input.bars %></p>
+            <p><strong>Milliseconds per Beat:</strong> <%= result.msPerBeat.toFixed(2) %> ms</p>
+            <p><strong>Quarter Note Delay:</strong> <%= result.quarterNote.toFixed(2) %> ms</p>
+            <p><strong>Eighth Note Delay:</strong> <%= result.eighthNote.toFixed(2) %> ms</p>
+            <p><strong>Sixteenth Note Delay:</strong> <%= result.sixteenthNote.toFixed(2) %> ms</p>
+            <p><strong>Dotted Eighth Note Delay:</strong> <%= result.dottedEighthNote.toFixed(2) %> ms</p>
+            <p><strong>Bar Duration:</strong> <%= result.secondsPerBar.toFixed(2) %> s</p>
+            <p><strong>Total Duration:</strong> <%= result.totalTime.toFixed(2) %> s</p>
+            <p><strong>Category:</strong> <span class="category-<%= result.category.toLowerCase().replace(' ', '-') %>"><%= result.category %></span></p>
+        </section>
+    <% } %>
+
+    <section class="history-section">
+        <h2>Calculation History</h2>
+        <div class="history">
+            <% if (history.length === 0) { %>
+                <p>No calculations yet.</p>
+            <% } else { %>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date (UTC)</th>
+                        <th>BPM</th>
+                        <th>Time Signature</th>
+                        <th>Bars</th>
+                        <th>Beat Duration (ms)</th>
+                        <th>Total Duration (s)</th>
+                        <th>Category</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <% for (const record of history) { %>
+                        <tr>
+                            <td><%= record.createdAt %></td>
+                            <td><%= record.input.bpm ?? '' %></td>
+                            <td><%= record.input.timeSignature ?? '' %></td>
+                            <td><%= record.input.bars ?? '' %></td>
+                            <td><%= record.result.msPerBeat.toFixed(2) %></td>
+                            <td><%= record.result.totalTime.toFixed(2) %></td>
+                            <td><%= record.result.category ?? '' %></td>
+                        </tr>
+                    <% } %>
+                    </tbody>
+                </table>
+            <% } %>
+        </div>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
