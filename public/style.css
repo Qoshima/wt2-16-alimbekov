@@ -245,3 +245,29 @@ a,
 .category-compound {
     color: #c084fc;
 }
+
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.success {
+    color: #4ade80;
+    margin: 12px 0;
+}
+
+.danger-button {
+    background-color: #b91c1c;
+}
+
+.danger-button:hover {
+    background-color: #991b1b;
+}
+
+nav {
+    margin-top: 8px;
+}
+
+main h1 {
+    margin-bottom: 16px;
+}

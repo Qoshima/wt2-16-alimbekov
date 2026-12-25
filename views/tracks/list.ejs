@@ -55,32 +55,34 @@
     <% if (tracks.length === 0) { %>
         <p>No tracks found.</p>
     <% } else { %>
-        <table>
-            <thead>
-            <tr>
-                <th>Title</th>
-                <th>Artist</th>
-                <th>Album</th>
-                <th>Genre</th>
-                <th>Duration (sec)</th>
-                <th>BPM</th>
-                <th>Year</th>
-            </tr>
-            </thead>
-            <tbody>
-            <% for (const track of tracks) { %>
+        <div class="table-scroll">
+            <table>
+                <thead>
                 <tr>
-                    <td><a href="/tracks/<%= track.id %>"><%= track.title %></a></td>
-                    <td><%= track.artist %></td>
-                    <td><%= track.album %></td>
-                    <td><%= track.genre %></td>
-                    <td><%= track.durationSec %></td>
-                    <td><%= track.bpm ?? '—' %></td>
-                    <td><%= track.releaseYear %></td>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Album</th>
+                    <th>Genre</th>
+                    <th>Duration (sec)</th>
+                    <th>BPM</th>
+                    <th>Year</th>
                 </tr>
-            <% } %>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                <% for (const track of tracks) { %>
+                    <tr>
+                        <td><a href="/tracks/<%= track.id %>"><%= track.title %></a></td>
+                        <td><%= track.artist %></td>
+                        <td><%= track.album %></td>
+                        <td><%= track.genre %></td>
+                        <td><%= track.durationSec %></td>
+                        <td><%= track.bpm ?? '—' %></td>
+                        <td><%= track.releaseYear %></td>
+                    </tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
     <% } %>
 </main>
 
