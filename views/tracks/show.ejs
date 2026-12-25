@@ -25,7 +25,7 @@
         <a href="/tracks/<%= track.id %>/edit">Edit Track</a>
         <form action="/tracks/<%= track.id %>/delete" method="post"
               onsubmit="return confirm('Delete this track?')">
-            <button type="submit">Delete Track</button>
+            <button type="submit" class="danger-button">Delete Track</button>
         </form>
     </div>
 
