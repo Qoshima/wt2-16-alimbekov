@@ -27,3 +27,42 @@ I developed and assembled the application in WebStorm on my Ubuntu server, using
 ## Responsibility
 
 The AI was used as an assistant rather than an undisclosed replacement for the development process. AI-generated examples, corrections, and documentation are acknowledged above. I am responsible for verifying the submitted code, understanding its behavior, and explaining the implementation and design decisions during the defense.
+
+
+---
+
+# AI Usage Disclosure — Assignment 2
+
+## AI Tool Used
+
+OpenAI ChatGPT 6.2 Sol was used as a learning, development,
+debugging and documentation assistant.
+
+## Scope of AI Assistance
+
+- Explaining Express routing, middleware, EJS, validation,
+  error handling and asynchronous file operations.
+- Providing code examples, implementation guidance and
+  selected correction snippets.
+- Reviewing repository, service, controller, middleware,
+  route and view implementations.
+- Suggesting business rules, concurrency protection,
+  testing scenarios and Supertest examples.
+- Drafting and reviewing project documentation.
+
+## Student Contributions
+
+I implemented and integrated the application in WebStorm
+on my Ubuntu server, reviewed the suggested changes,
+tested the functionality and corrected implementation errors.
+
+I performed manual CRUD, validation, duplicate detection
+and XSS checks, ran the automated tests, captured the
+application screenshots and managed Git commits and pushes.
+
+## Responsibility
+
+AI assistance was used transparently throughout development.
+I am responsible for verifying the implementation and
+understanding the code and architectural decisions for
+the assignment defense.
