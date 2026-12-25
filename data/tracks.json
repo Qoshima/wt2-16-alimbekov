@@ -202,5 +202,17 @@
     "releaseYear": 2012,
     "createdAt": "2023-10-01T12:00:00Z",
     "updatedAt": "2023-10-01T12:00:00Z"
+  },
+  {
+    "id": "b86bf550-6c60-4b32-a59a-7563f5e79503",
+    "title": "AITU Demo Track — 250991",
+    "artist": "Alimbekov Yernur",
+    "album": "Assignment 2 Demo Collection",
+    "durationSec": 180,
+    "genre": "Electronic",
+    "bpm": 120,
+    "releaseYear": 2026,
+    "createdAt": "2026-12-25T08:00:11.172Z",
+    "updatedAt": "2026-12-25T08:00:11.172Z"
   }
 ]
