@@ -21,13 +21,26 @@
         <p><strong>Updated:</strong> <%= new Date(track.updatedAt).toLocaleString() %></p>
     </div>
 
-    <div>
-        <a href="/tracks/<%= track.id %>/edit">Edit Track</a>
-        <form action="/tracks/<%= track.id %>/delete" method="post"
-              onsubmit="return confirm('Delete this track?')">
-            <button type="submit" class="danger-button">Delete Track</button>
-        </form>
-    </div>
+
+    <% if (currentUser && ['admin', 'editor'].includes(currentUser.role)) { %>
+        <div>
+            <a href="/tracks/<%= track.id %>/edit">Edit Track</a>
+
+            <form action="/tracks/<%= track.id %>/delete"
+                  method="post"
+                  onsubmit="return confirm('Delete this track?')">
+
+                <input type="hidden"
+                       name="_csrf"
+                       value="<%= csrfToken %>">
+
+                <button type="submit" class="danger-button">
+                    Delete Track
+                </button>
+            </form>
+        </div>
+    <% } %>
+
 
     <p><a href="/tracks">Back to Tracks</a></p>
 </main>
