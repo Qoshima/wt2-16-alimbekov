@@ -1,0 +1,711 @@
+{
+  "info": {
+    "name": "WT2 A3 - Music Library - Variant 16",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "trackId",
+      "value": ""
+    },
+    {
+      "key": "relatedTrackId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "position",
+      "value": ""
+    },
+    {
+      "key": "seedTrackId",
+      "value": "867862a1-7892-4637-baaa-b0913b6877a6"
+    },
+    {
+      "key": "playlistId",
+      "value": "10000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 List tracks with pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks?page=1&limit=2&sort=title&order=asc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.data).to.be.an(\"array\");",
+              "    pm.expect(data.data.length).to.be.at.most(2);",
+              "    pm.expect(data.meta.total).to.be.a(\"number\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Search and filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks?q=Linkin&genre=Rock&sort=durationSec&order=desc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.data).to.be.an(\"array\");",
+              "    pm.expect(data.data.length).to.be.above(0);",
+              "    data.data.forEach(t => pm.expect(t.genre).to.eql(\"Rock\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Track with playlists JOIN",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{seedTrackId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(pm.collectionVariables.get(\"seedTrackId\"));",
+              "    pm.expect(data.playlists).to.be.an(\"array\");",
+              "    pm.expect(data.playlists.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Create track",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A3 Postman CRUD {{runId}}\",\n  \"artist\": \"A3 Postman Test\",\n  \"album\": \"A3 Test Fixtures\",\n  \"durationSec\": 180,\n  \"genre\": \"Rock\",\n  \"bpm\": 120,\n  \"releaseYear\": 2020\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"runId\", Date.now().toString());",
+              "pm.collectionVariables.set(\"position\", String(1000000000 + Math.floor(Math.random() * 1000000000)));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.be.a(\"string\");",
+              "    pm.expect(data.durationSec).to.eql(180);",
+              "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/tracks/\" + data.id);",
+              "    pm.collectionVariables.set(\"trackId\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Duplicate track - 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A3 Postman CRUD {{runId}}\",\n  \"artist\": \"A3 Postman Test\",\n  \"album\": \"A3 Test Fixtures\",\n  \"durationSec\": 180,\n  \"genre\": \"Rock\",\n  \"bpm\": 120,\n  \"releaseYear\": 2020\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Read created track",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{trackId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(pm.collectionVariables.get(\"trackId\"));",
+              "    pm.expect(data.playlists).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Update track",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks/{{trackId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A3 Postman CRUD {{runId}}\",\n  \"artist\": \"A3 Postman Test\",\n  \"album\": \"A3 Test Fixtures\",\n  \"durationSec\": 200,\n  \"genre\": \"Rock\",\n  \"bpm\": 140,\n  \"releaseYear\": 2020\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.durationSec).to.eql(200);",
+              "    pm.expect(data.bpm).to.eql(140);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Delete track",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{trackId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Deleted track - 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{trackId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Invalid body - 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Invalid UUID - 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/invalid-uuid"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Invalid pagination - 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks?limit=51"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 List related playlists",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{seedTrackId}}/playlists"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    pm.expect(data.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Create transaction fixture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A3 Postman Relation {{runId}}\",\n  \"artist\": \"A3 Postman Test\",\n  \"album\": \"A3 Test Fixtures\",\n  \"durationSec\": 180,\n  \"genre\": \"Rock\",\n  \"bpm\": 120,\n  \"releaseYear\": 2020\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.be.a(\"string\");",
+              "    pm.collectionVariables.set(\"relatedTrackId\", data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Add track to playlist - COMMIT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks/{{relatedTrackId}}/playlists",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"playlistId\": \"{{playlistId}}\",\n  \"position\": \"{{position}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.trackId).to.eql(pm.collectionVariables.get(\"relatedTrackId\"));",
+              "    pm.expect(data.position).to.eql(Number(pm.collectionVariables.get(\"position\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Duplicate playlist position - ROLLBACK",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/tracks/{{relatedTrackId}}/playlists",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"playlistId\": \"{{playlistId}}\",\n  \"position\": \"{{position}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Delete referenced track - 409",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{relatedTrackId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Playlist duration report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/reports/playlist-duration"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    pm.expect(data.length).to.be.at.least(5);",
+              "    pm.expect(data[0].totalDurationSec).to.be.a(\"number\");",
+              "    pm.expect(data[0].trackCount).to.be.a(\"number\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 iTunes search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/itunes?q=Linkin%20Park%20Numb"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an(\"array\");",
+              "    pm.expect(data.length).to.be.above(0);",
+              "    pm.expect(data[0].durationSec).to.be.a(\"number\");",
+              "    pm.expect(Object.keys(data[0]).length).to.be.at.most(10);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 iTunes cached search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/itunes?q=Linkin%20Park%20Numb"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "    pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Track external enrichment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tracks/{{seedTrackId}}?include=external"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.external).to.be.an(\"object\");",
+              "    pm.expect(data.external.title).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Invalid external query - 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/external/itunes?q="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 External API failure - 502",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{badBaseUrl}}/api/external/itunes?q=Linkin%20Park"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 502\", function () {",
+              "    pm.response.to.have.status(502);",
+              "});",
+              "pm.test(\"Response shape\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.error).to.be.a(\"string\");",
+              "    pm.expect(data.message).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
