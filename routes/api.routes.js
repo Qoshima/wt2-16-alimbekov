@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const playlists = require('../controllers/playlists-api.controller');
 
 const tracks = require('../controllers/tracks-api.controller');
 const calculator = require('../controllers/calculator.controller');
@@ -14,5 +15,28 @@ router.put('/tracks/:id', validate(trackSchema), tracks.update);
 router.delete('/tracks/:id', tracks.remove);
 
 router.get('/calculate', calculator.calculateApi);
+
+router.get('/tracks/:id/playlists', playlists.list);
+
+router.post(
+    '/tracks/:id/playlists',
+    validate({
+        playlistId: {
+            type: 'string',
+            required: true,
+            min: 36,
+            max: 36
+        },
+        position: {
+            type: 'integer',
+            required: true,
+            min: 1,
+            max: 2147483647
+        }
+    }),
+    playlists.add
+);
+
+router.get('/reports/playlist-duration', playlists.report);
 
 module.exports = router;
