@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const playlists = require('../controllers/playlists-api.controller');
+const itunes = require('../services/itunes.client');
 
 const tracks = require('../controllers/tracks-api.controller');
 const calculator = require('../controllers/calculator.controller');
@@ -38,5 +39,13 @@ router.post(
 );
 
 router.get('/reports/playlist-duration', playlists.report);
+
+router.get('/external/itunes', async (req, res) => {
+    const result = await itunes.search(req.query.q);
+
+    return res
+        .set('X-Cache', result.cacheHit ? 'HIT' : 'MISS')
+        .json(result.data);
+});
 
 module.exports = router;

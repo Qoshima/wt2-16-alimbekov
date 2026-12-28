@@ -1,6 +1,7 @@
 const repository = require('../models/tracks.repository');
 const service = require('../services/tracks.service');
 const trackSchema = require('../lib/track-schema');
+const itunes = require('../services/itunes.client');
 
 const {
     ValidationError,
@@ -100,6 +101,40 @@ async function remove(req, res) {
     await service.deleteTrack(req.params.id);
 
     return res.status(204).end();
+}
+
+async function show(req, res) {
+    const track = await repository.findByIdWithPlaylists(req.params.id);
+
+    if (!track) {
+        throw new NotFoundError('Track not found');
+    }
+
+    if (req.query.include === 'external') {
+        const result = await itunes.search(
+            `${track.title} ${track.artist}`
+        );
+
+        const matches = result.data.filter(item =>
+            item.title.trim().toLowerCase() ===
+            track.title.trim().toLowerCase() &&
+            item.artist.trim().toLowerCase() ===
+            track.artist.trim().toLowerCase()
+        );
+
+        if (matches.length === 0) {
+            throw new NotFoundError('Matching iTunes track not found');
+        }
+
+        track.external = matches.find(item =>
+            item.album?.trim().toLowerCase() ===
+            track.album.trim().toLowerCase()
+        ) || matches[0];
+
+        res.set('X-Cache', result.cacheHit ? 'HIT' : 'MISS');
+    }
+
+    return res.json(track);
 }
 
 module.exports = {
