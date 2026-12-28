@@ -100,10 +100,96 @@ async function remove(id) {
     return result.rowCount > 0;
 }
 
+async function findPage({
+                            q = '',
+                            genre,
+                            sort = 'title',
+                            order = 'asc',
+                            page = 1,
+                            limit = 10
+                        }) {
+    const sortColumns = new Map([
+        ['title', 'title'],
+        ['durationSec', 'duration_sec'],
+        ['releaseYear', 'release_year']
+    ]);
+
+    const column = sortColumns.get(sort) || 'title';
+    const direction = order === 'desc' ? 'DESC' : 'ASC';
+
+    const pattern = q
+        ? '%' + q.replace(/[\\%_]/g, '\\$&') + '%'
+        : null;
+
+    const offset = (page - 1) * limit;
+
+    const where = `
+        WHERE (
+            $1::text IS NULL
+            OR title ILIKE $1
+            OR artist ILIKE $1
+            OR album ILIKE $1
+        )
+        AND ($2::text IS NULL OR genre = $2)
+    `;
+
+    const { rows } = await pool.query(`
+        SELECT ${COLUMNS}
+        FROM tracks
+        ${where}
+        ORDER BY ${column} ${direction}, id ASC
+        LIMIT $3 OFFSET $4
+    `, [pattern, genre ?? null, limit, offset]);
+
+    const count = await pool.query(`
+        SELECT COUNT(*)::integer AS total
+        FROM tracks
+        ${where}
+    `, [pattern, genre ?? null]);
+
+    return {
+        data: rows,
+        meta: {
+            page,
+            limit,
+            total: count.rows[0].total
+        }
+    };
+}
+
+async function findByIdWithPlaylists(id) {
+    const { rows } = await pool.query(`
+        SELECT ${COLUMNS}, related.playlists
+        FROM tracks t
+        LEFT JOIN LATERAL (
+            SELECT COALESCE(
+                jsonb_agg(
+                    jsonb_build_object(
+                        'id', p.id,
+                        'name', p.name,
+                        'isPublic', p.is_public,
+                        'position', pt.position
+                    )
+                    ORDER BY p.name, pt.position
+                ),
+                '[]'::jsonb
+            ) AS playlists
+            FROM playlist_tracks pt
+            JOIN playlists p ON p.id = pt.playlist_id
+            WHERE pt.track_id = t.id
+        ) related ON true
+        WHERE t.id = $1
+    `, [id]);
+
+    return rows[0] || null;
+}
+
 module.exports = {
     findAll,
     findById,
     create,
     update,
-    remove
+    remove,
+    findPage,
+    findByIdWithPlaylists
 };
