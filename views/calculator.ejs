@@ -6,6 +6,7 @@
         <p>Calculate timing information for musical pieces based on BPM, time signature, and number of bars.</p>
 
         <form action="/calculator" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div class="form-group">
                 <label for="bpm">BPM (Beats Per Minute) *</label>
                 <input type="number" name="bpm" id="bpm" value="<%= input.bpm ?? '' %>" min="40" max="240" step="any" required>

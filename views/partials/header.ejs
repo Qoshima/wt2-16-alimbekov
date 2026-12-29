@@ -7,12 +7,36 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+
 <header>
     <h1>Music Library</h1>
+
     <nav>
         <a href="/">Home</a> |
         <a href="/tracks">Tracks</a> |
         <a href="/calculator">Calculator</a> |
         <a href="/about">About</a>
     </nav>
+
+    <% if (currentUser) { %>
+        <div class="user-panel">
+            <span>
+                Signed in as:
+                <strong><%= currentUser.username %></strong>
+                (<%= currentUser.role %>)
+            </span>
+
+            <form action="/logout" method="post">
+                <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                >
+
+                <button type="submit">
+                    Logout
+                </button>
+            </form>
+        </div>
+    <% } %>
 </header>

@@ -7,7 +7,12 @@ const {
 } = require('../lib/errors');
 
 async function list(req, res) {
-    const track = await tracks.findByIdWithPlaylists(req.params.id);
+    const includePrivate = ['admin', 'editor'].includes(req.user?.role);
+
+    const track = await tracks.findByIdWithPlaylists(
+        req.params.id,
+        includePrivate
+    );
 
     if (!track) {
         throw new NotFoundError('Track not found');
@@ -57,8 +62,10 @@ async function report(req, res) {
         throw new ValidationError('Invalid date range');
     }
 
+    const includePrivate = ['admin', 'editor'].includes(req.user?.role);
+
     return res.json(
-        await playlists.getDurationReport(from, to)
+        await playlists.getDurationReport(from, to, includePrivate)
     );
 }
 

@@ -157,7 +157,7 @@ async function findPage({
     };
 }
 
-async function findByIdWithPlaylists(id) {
+async function findByIdWithPlaylists(id, includePrivate = false) {
     const { rows } = await pool.query(`
         SELECT ${COLUMNS}, related.playlists
         FROM tracks t
@@ -177,9 +177,10 @@ async function findByIdWithPlaylists(id) {
             FROM playlist_tracks pt
             JOIN playlists p ON p.id = pt.playlist_id
             WHERE pt.track_id = t.id
+              AND ($2::boolean OR p.is_public = true)
         ) related ON true
         WHERE t.id = $1
-    `, [id]);
+    `, [id, includePrivate]);
 
     return rows[0] || null;
 }

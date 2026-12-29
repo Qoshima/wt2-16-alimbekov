@@ -8,19 +8,58 @@ const calculator = require('../controllers/calculator.controller');
 const validate = require('../middlewares/validate');
 const trackSchema = require('../lib/track-schema');
 
+const { requireRole } = require('../middlewares/auth');
+const { verifyCsrfToken, getCsrfToken } = require('../middlewares/csrf');
+
+// Protect all data modification endpoints.
+const protectWrite = [
+    requireRole('admin', 'editor'),
+    verifyCsrfToken
+];
+
+// CSRF token for authenticated API clients.
+router.get('/csrf', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    return res.json({
+        csrfToken: getCsrfToken(req)
+    });
+});
+
+// Tracks - available to authenticated users.
 router.get('/tracks', tracks.list);
 router.get('/tracks/:id', tracks.show);
 
-router.post('/tracks', validate(trackSchema), tracks.create);
-router.put('/tracks/:id', validate(trackSchema), tracks.update);
-router.delete('/tracks/:id', tracks.remove);
+// Only admins and editors can modify tracks.
+router.post(
+    '/tracks',
+    ...protectWrite,
+    validate(trackSchema),
+    tracks.create
+);
 
+router.put(
+    '/tracks/:id',
+    ...protectWrite,
+    validate(trackSchema),
+    tracks.update
+);
+
+router.delete(
+    '/tracks/:id',
+    ...protectWrite,
+    tracks.remove
+);
+
+// Calculator
 router.get('/calculate', calculator.calculateApi);
 
+// Playlist relations
 router.get('/tracks/:id/playlists', playlists.list);
 
 router.post(
     '/tracks/:id/playlists',
+    ...protectWrite,
     validate({
         playlistId: {
             type: 'string',
@@ -38,8 +77,13 @@ router.post(
     playlists.add
 );
 
-router.get('/reports/playlist-duration', playlists.report);
+// Reports
+router.get(
+    '/reports/playlist-duration',
+    playlists.report
+);
 
+// External API
 router.get('/external/itunes', async (req, res) => {
     const result = await itunes.search(req.query.q);
 

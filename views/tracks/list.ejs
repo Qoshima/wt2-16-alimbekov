@@ -1,8 +1,13 @@
 <%- include('../partials/header', { title: 'Tracks | Music Library' }) %>
 
+
 <main>
     <h1>Music Tracks</h1>
-    <a href="/tracks/new">Add Track</a>
+
+    <% if (currentUser && ['admin', 'editor'].includes(currentUser.role)) { %>
+        <a href="/tracks/new">Add Track</a>
+    <% } %>
+
 
     <form action="/tracks" method="get">
         <div>

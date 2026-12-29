@@ -69,16 +69,6 @@ async function list(req, res) {
     return res.json(result);
 }
 
-async function show(req, res) {
-    const track = await repository.findByIdWithPlaylists(req.params.id);
-
-    if (!track) {
-        throw new NotFoundError('Track not found');
-    }
-
-    return res.json(track);
-}
-
 async function create(req, res) {
     const track = await service.createTrack(req.body);
 
@@ -104,7 +94,12 @@ async function remove(req, res) {
 }
 
 async function show(req, res) {
-    const track = await repository.findByIdWithPlaylists(req.params.id);
+    const includePrivate = ['admin', 'editor'].includes(req.user?.role);
+
+    const track = await repository.findByIdWithPlaylists(
+        req.params.id,
+        includePrivate
+    );
 
     if (!track) {
         throw new NotFoundError('Track not found');

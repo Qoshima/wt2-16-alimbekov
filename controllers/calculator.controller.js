@@ -42,27 +42,32 @@ async function calculate(req, res) {
 
     const input = validation.values;
     const result = calculateTempo(input);
-    await addRecord(input, result);
+    if (req.user?.role === 'admin' || req.user?.role === 'editor') {
+        await addRecord(input, result);
+    }
 
     const query = new URLSearchParams(input);
     return res.redirect(303, `/calculator?${query}`);
 }
 
+
 async function calculateApi(req, res) {
     const validation = validateInput(req.query);
 
     if (!validation.ok) {
-        throw new ValidationError('Validation failed', validation.errors);
+        throw new ValidationError(
+            'Validation failed',
+            validation.errors
+        );
     }
 
     const input = validation.values;
     const result = calculateTempo(input);
-    const record = await addRecord(input, result);
 
     return res.json({
         input,
         result,
-        calculatedAt: record.createdAt
+        calculatedAt: new Date().toISOString()
     });
 }
 

@@ -54,7 +54,7 @@ async function addTrack(trackId, playlistId, position) {
     }
 }
 
-async function getDurationReport(from = null, to = null) {
+async function getDurationReport(from = null, to = null, includePrivate = false) {
     const { rows } = await pool.query(`
         SELECT
             p.id,
@@ -71,9 +71,10 @@ async function getDurationReport(from = null, to = null) {
             AND ($2::date IS NULL OR
                 pt.created_at < (($2::date + 1)::timestamp AT TIME ZONE 'UTC'))
         LEFT JOIN tracks t ON t.id = pt.track_id
+        WHERE ($3::boolean OR p.is_public = true)
         GROUP BY p.id, p.name, p.is_public
         ORDER BY "totalDurationSec" DESC, p.name
-    `, [from, to]);
+    `, [from, to, includePrivate]);
 
     return rows;
 }
